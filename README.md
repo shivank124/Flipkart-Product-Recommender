@@ -1,4 +1,4 @@
-# Flipkart Product Recommender
+# Flipkart Product Recommender Chatbot
 
 A conversational product recommendation chatbot built on Flipkart product data. It uses a RAG (Retrieval-Augmented Generation) pipeline — products are embedded and stored in a vector database, and user queries are answered by retrieving relevant products and generating natural language responses via an LLM.
 
