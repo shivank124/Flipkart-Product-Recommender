@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flipkart Assistant</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        fk: {
+                            yellow: '#F5A623',
+                            amber:  '#E08A0E',
+                            blue:   '#2874F0',
+                            dark:   '#0D1117',
+                            card:   '#161B22',
+                            input:  '#1C2333',
+                            border: '#30363D',
+                            bot:    '#1A2744',
+                            user:   '#142D1F',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    keyframes: {
+                        fadeUp:  { '0%': { opacity: 0, transform: 'translateY(10px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+                        dotBounce: { '0%,80%,100%': { transform: 'scale(0.6)', opacity: '0.4' }, '40%': { transform: 'scale(1)', opacity: '1' } },
+                        pulse2: { '0%,100%': { opacity: 1 }, '50%': { opacity: 0.4 } }
+                    },
+                    animation: {
+                        fadeUp:   'fadeUp 0.25s ease-out forwards',
+                        dot1:     'dotBounce 1.3s infinite 0s',
+                        dot2:     'dotBounce 1.3s infinite 0.2s',
+                        dot3:     'dotBounce 1.3s infinite 0.4s',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+
+    <style>
+        body { background-color: #0D1117; }
+        #msg-body::-webkit-scrollbar { width: 4px; }
+        #msg-body::-webkit-scrollbar-track { background: transparent; }
+        #msg-body::-webkit-scrollbar-thumb { background: #30363D; border-radius: 4px; }
+        .bubble-in  { animation: fadeUp 0.25s ease-out forwards; }
+        .dot { width: 7px; height: 7px; border-radius: 50%; background: #4A8AF4; display: inline-block; }
+    </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-4 font-sans">
+
+    <!-- Ambient glow -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-fk-blue opacity-5 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-fk-yellow opacity-5 rounded-full blur-3xl"></div>
+    </div>
+
+    <div class="relative w-full max-w-2xl flex flex-col" style="height: 92vh; min-height: 560px;">
+
+        <!-- ── Card ─────────────────────────────────── -->
+        <div class="flex flex-col h-full rounded-2xl overflow-hidden border border-fk-border bg-fk-card shadow-2xl">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between px-5 py-4 border-b border-fk-border bg-gradient-to-r from-slate-900 to-fk-card flex-shrink-0">
+                <div class="flex items-center gap-3">
+                    <!-- Avatar -->
+                    <div class="relative">
+                        <div class="w-11 h-11 rounded-full overflow-hidden border-2 border-fk-yellow/40 bg-slate-800 flex items-center justify-center">
+                            <img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png"
+                                 class="w-8 h-8 object-contain" alt="Bot" />
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-400 rounded-full border-2 border-fk-card shadow shadow-emerald-400/50"></span>
+                    </div>
+                    <!-- Info -->
+                    <div>
+                        <p class="text-white font-semibold text-sm leading-tight tracking-wide">Flipkart Assistant</p>
+                        <p class="text-slate-400 text-xs mt-0.5">Powered by AI · Always online</p>
+                    </div>
+                </div>
+
+                <!-- Badge -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-fk-yellow/10 border border-fk-yellow/25">
+                    <svg class="w-3.5 h-3.5 text-fk-yellow fill-current" viewBox="0 0 20 20"><path d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z"/></svg>
+                    <span class="text-fk-yellow text-xs font-semibold tracking-wide">AI Powered</span>
+                </div>
+            </div>
+
+            <!-- Messages -->
+            <div id="msg-body" class="flex-1 overflow-y-auto px-5 py-5 space-y-5 bg-fk-dark/60 min-h-0">
+
+                <!-- Welcome bubble -->
+                <div class="flex items-end gap-2.5 bubble-in">
+                    <img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png"
+                         class="w-7 h-7 rounded-full object-contain bg-slate-800 p-0.5 border border-fk-border flex-shrink-0" alt="Bot" />
+                    <div class="max-w-[75%]">
+                        <div class="bg-fk-bot text-blue-100 rounded-2xl rounded-bl-sm px-4 py-3 text-sm leading-relaxed border border-blue-900/30">
+                            👋 Hi! I'm your Flipkart product assistant. Ask me about product reviews, comparisons, or recommendations!
+                        </div>
+                        <p class="text-slate-600 text-xs mt-1 ml-1 font-mono">just now</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Input bar -->
+            <div class="px-4 py-3.5 border-t border-fk-border bg-fk-card flex-shrink-0">
+                <form id="chat-form" class="flex items-center gap-2">
+                    <div class="flex-1 flex items-center bg-fk-input border border-fk-border rounded-xl px-4 py-2.5 gap-2 focus-within:border-fk-blue/50 focus-within:ring-1 focus-within:ring-fk-blue/20 transition-all">
+                        <svg class="w-4 h-4 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        <input
+                            id="user-input"
+                            type="text"
+                            name="msg"
+                            placeholder="Ask about a product…"
+                            autocomplete="off"
+                            class="flex-1 bg-transparent text-slate-200 placeholder-slate-500 text-sm outline-none" />
+                    </div>
+                    <button type="submit" id="send-btn"
+                        class="flex-shrink-0 w-11 h-11 rounded-xl bg-fk-yellow hover:bg-fk-amber active:scale-95 transition-all flex items-center justify-center shadow-lg shadow-fk-yellow/20">
+                        <svg class="w-5 h-5 text-gray-900" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
+                        </svg>
+                    </button>
+                </form>
+                <p class="text-center text-slate-700 text-xs mt-2">Flipkart Product Recommender · RAG-powered</p>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function getTime() {
+            const d = new Date();
+            return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+        }
+
+        function scrollBottom() {
+            const el = document.getElementById('msg-body');
+            el.scrollTop = el.scrollHeight;
+        }
+
+        function escapeHtml(s) {
+            return $('<div>').text(s).html();
+        }
+
+        function addTyping() {
+            const html = `
+                <div class="flex items-end gap-2.5 bubble-in" id="typing-row">
+                    <img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png"
+                         class="w-7 h-7 rounded-full object-contain bg-slate-800 p-0.5 border border-fk-border flex-shrink-0" alt="Bot" />
+                    <div class="bg-fk-bot border border-blue-900/30 rounded-2xl rounded-bl-sm px-4 py-3 flex gap-1.5 items-center">
+                        <span class="dot animate-dot1"></span>
+                        <span class="dot animate-dot2"></span>
+                        <span class="dot animate-dot3"></span>
+                    </div>
+                </div>`;
+            $('#msg-body').append(html);
+            scrollBottom();
+        }
+
+        function removeTyping() { $('#typing-row').remove(); }
+
+        $('#chat-form').on('submit', function(e) {
+            e.preventDefault();
+            const text = $('#user-input').val().trim();
+            if (!text) return;
+
+            const time = getTime();
+
+            const userBubble = `
+                <div class="flex items-end justify-end gap-2.5 bubble-in">
+                    <div class="max-w-[75%]">
+                        <div class="bg-fk-user text-emerald-100 rounded-2xl rounded-br-sm px-4 py-3 text-sm leading-relaxed border border-emerald-900/30">
+                            ${escapeHtml(text)}
+                        </div>
+                        <p class="text-slate-600 text-xs mt-1 mr-1 text-right font-mono">${time}</p>
+                    </div>
+                    <img src="https://i.ibb.co/d5b84Xw/Untitled-design.png"
+                         class="w-7 h-7 rounded-full object-cover border border-fk-border flex-shrink-0" alt="You" />
+                </div>`;
+
+            $('#user-input').val('');
+            $('#msg-body').append(userBubble);
+            scrollBottom();
+            addTyping();
+
+            $.ajax({
+                type: 'POST',
+                url: '/get',
+                data: { msg: text }
+            }).done(function(data) {
+                removeTyping();
+                const botBubble = `
+                    <div class="flex items-end gap-2.5 bubble-in">
+                        <img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png"
+                             class="w-7 h-7 rounded-full object-contain bg-slate-800 p-0.5 border border-fk-border flex-shrink-0" alt="Bot" />
+                        <div class="max-w-[75%]">
+                            <div class="bg-fk-bot text-blue-100 rounded-2xl rounded-bl-sm px-4 py-3 text-sm leading-relaxed border border-blue-900/30">
+                                ${data}
+                            </div>
+                            <p class="text-slate-600 text-xs mt-1 ml-1 font-mono">${time}</p>
+                        </div>
+                    </div>`;
+                $('#msg-body').append(botBubble);
+                scrollBottom();
+            }).fail(function() {
+                removeTyping();
+                const errBubble = `
+                    <div class="flex items-end gap-2.5 bubble-in">
+                        <img src="https://static.vecteezy.com/system/resources/previews/016/017/018/non_2x/ecommerce-icon-free-png.png"
+                             class="w-7 h-7 rounded-full object-contain bg-slate-800 p-0.5 border border-fk-border flex-shrink-0" alt="Bot" />
+                        <div class="max-w-[75%]">
+                            <div class="bg-red-900/20 text-red-300 rounded-2xl rounded-bl-sm px-4 py-3 text-sm border border-red-900/30">
+                                ⚠️ Something went wrong. Please try again.
+                            </div>
+                            <p class="text-slate-600 text-xs mt-1 ml-1 font-mono">${time}</p>
+                        </div>
+                    </div>`;
+                $('#msg-body').append(errBubble);
+                scrollBottom();
+            });
+        });
+
+        scrollBottom();
+    </script>
+</body>
+</html>
